@@ -147,6 +147,8 @@ fw.RemoveFilter(id);
 
 ## Monitoring
 
+### Event Log Auditing
+
 To monitor blocked or permitted RPC operations, auditing for RPC events must be enabled first.
 This can be done in multiple ways:
 
@@ -162,6 +164,64 @@ The [Get-RpcFilterEvent](../Documentation//PowerShell/Get-RpcFilterEvent.md) cmd
 and to translate most identifiers into human-readable names:
 
 ![Windows Security Event Log parser screenshot](../Documentation/Screenshots/event-log-parser.png)
+
+### Parameter Buffer Auditing
+
+Windows 11 25H2 and updated Windows Server 2025 systems support RPC argument buffer auditing through `FWPM_CONTEXT_RPC_AUDIT_BUFFER_ENABLED`.
+The PowerShell module exposes this flag as `EnabledWithParams`:
+
+```powershell
+New-RpcFilter -Name 'SCMR-Audit' -WellKnownProtocol ServiceControlManager -Action Permit -Audit EnabledWithParams
+```
+
+The captured arguments are only emitted by the **Microsoft-Windows-RPC-Audit** ETW provider, GUID **`{3C578D57-F85A-5FC9-DEA0-8C663CCFF942}`**.
+Run the following [`logman`](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/logman-create-trace) commands as **SYSTEM** or **NETWORK SERVICE**:
+
+```powershell
+logman create trace RpcParameterAudit -p "{3C578D57-F85A-5FC9-DEA0-8C663CCFF942}" 0x3 4 -o "$env:ProgramData\RpcParameterAudit.etl" -ets
+
+# Reproduce the RPC operation, then stop and flush the trace.
+logman stop RpcParameterAudit -ets
+```
+
+The following example shows [PsExec](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec) creating its service through [`RCreateServiceW`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-scmr/6a8ca926-9477-4dd4-b766-692fab07227e):
+
+```xml
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-RPC-Audit" Guid="{3c578d57-f85a-5fc9-dea0-8c663ccff942}" />
+    <EventID>1</EventID>
+    <Version>2</Version>
+    <Level>4</Level>
+    <Keywords>0x1</Keywords>
+    <TimeCreated SystemTime="2026-12-11T11:56:04.8611378Z" />
+    <Computer>FABRIKAM-DC.fabrikam.com</Computer>
+  </System>
+  <EventData>
+    <Data Name="InterfaceUuid">{367abb81-9844-35f1-ad32-98f038001003}</Data>
+    <Data Name="OpNum">12</Data>
+    <Data Name="SubjectUserSid">S-1-5-21-3288850392-3299536932-2614793081-1000</Data>
+    <Data Name="ProtocolSequence">1</Data>
+    <Data Name="AuthenticationService">10</Data>
+    <Data Name="AuthenticationLevel">6</Data>
+    <Data Name="BufferSize">196</Data>
+    <Data Name="Buffer">000000001C253B463438CE418C079B7244D90B890900000000000000090000005000530045005800450053005600430000000000000002000900000000000000090000005000530045005800450053005600430000000000FF010F001000000003000000000000001A000000000000001A0000002500530079007300740065006D0052006F006F00740025005C00500053004500580045005300560043002E00650078006500000000000000000000000000000000000000000000000000000000000000</Data>
+    <Data Name="drep">10000000</Data>
+    <Data Name="FilterKey">{edd08c51-06b7-48a0-9456-4234177d11d2}</Data>
+    <Data Name="TransferSyntaxGuid">{8a885d04-1ceb-11c9-9fe8-08002b104860}</Data>
+    <Data Name="TransferSyntaxMajorVersion">2</Data>
+    <Data Name="TransferSyntaxMinorVersion">0</Data>
+  </EventData>
+</Event>
+```
+
+The captured `.etl` file can be [opened in Windows Event Viewer](https://learn.microsoft.com/en-us/windows/client-management/mdm-collect-logs#view-logs):
+
+![Windows Event Viewer displaying an RPC-Audit ETL file and its NDR request buffer in XML view](../Documentation/Screenshots/event-log-rpc-parameters.png)
+
+Conversion to a Wireshark-compatible `.pcapng` file that automatically parses the captured NDR64-encoded parameters is a **planned feature**.
+
+![Wireshark decoding a reconstructed PsExec service-creation request and displaying the services.exe process](../Documentation/Screenshots/wireshark-psexec-service-creation.png)
 
 ## Known Base Filtering Engine (BFE) Limitations
 
@@ -219,17 +279,6 @@ Get-WinEvent -ListLog System
 # But this will actually be caught by RPC filters:
 Get-WinEvent -ComputerName localhost -ListLog System
 ```
-
-### Parameter Buffer Auditing
-
-Since Windows 11 25H2 and Windows Server 2025, the API supports optional auditing of RPC call parameters through the new `FWPM_CONTEXT_RPC_AUDIT_BUFFER_ENABLED` flag.
-This feature is exposed through the .NET interop library and PowerShell module:
-
-```powershell
-New-RpcFilter -Name 'SCMR-Audit' -WellKnownProtocol ServiceControlManager -Action Permit -Audit EnabledWithParams
-```
-
-However, enabling this flag does not seem to have any effect yet.
 
 ### Blank Interface UUIDs
 
