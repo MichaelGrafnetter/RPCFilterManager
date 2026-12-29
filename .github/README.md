@@ -178,10 +178,20 @@ The captured arguments are only emitted by the **Microsoft-Windows-RPC-Audit** E
 Run the following [`logman`](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/logman-create-trace) commands as **SYSTEM** or **NETWORK SERVICE**:
 
 ```powershell
-logman create trace RpcParameterAudit -p "{3C578D57-F85A-5FC9-DEA0-8C663CCFF942}" 0x3 4 -o "$env:ProgramData\RpcParameterAudit.etl" -ets
+logman create trace RpcParameterAudit -p "{3C578D57-F85A-5FC9-DEA0-8C663CCFF942}" 0x3 4 -o 'C:\PerfLogs\RpcParameterAudit.etl' -ets
 
 # Reproduce the RPC operation, then stop and flush the trace.
 logman stop RpcParameterAudit -ets
+```
+
+Alternatively, the [Start-RpcFilterTrace](../Documentation/PowerShell/Start-RpcFilterTrace.md)
+and [Stop-RpcFilterTrace](../Documentation/PowerShell/Stop-RpcFilterTrace.md) cmdlets can be used instead of these commands:
+
+```powershell
+Start-RpcFilterTrace -Path 'C:\PerfLogs\RpcParameterAudit.etl'
+
+# Reproduce the RPC operation, then stop and flush the trace.
+Stop-RpcFilterTrace
 ```
 
 The following example shows [PsExec](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec) creating its service through [`RCreateServiceW`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-scmr/6a8ca926-9477-4dd4-b766-692fab07227e):
@@ -215,7 +225,17 @@ The following example shows [PsExec](https://learn.microsoft.com/en-us/sysintern
 </Event>
 ```
 
-The captured `.etl` file can be [opened in Windows Event Viewer](https://learn.microsoft.com/en-us/windows/client-management/mdm-collect-logs#view-logs):
+The [Get-RpcFilterEvent](../Documentation/PowerShell/Get-RpcFilterEvent.md) cmdlet can read the captured `.etl` file
+and translate the identifiers into human-readable names:
+
+```powershell
+Get-RpcFilterEvent -LogFilePath 'C:\PerfLogs\RpcParameterAudit.etl'
+
+# Events fetched by the Get-WinEvent cmdlet are accepted as well.
+Get-WinEvent -Path 'C:\PerfLogs\RpcParameterAudit.etl' -Oldest | Get-RpcFilterEvent
+```
+
+The captured `.etl` file can also be [opened in Windows Event Viewer](https://learn.microsoft.com/en-us/windows/client-management/mdm-collect-logs#view-logs):
 
 ![Windows Event Viewer displaying an RPC-Audit ETL file and its NDR request buffer in XML view](../Documentation/Screenshots/event-log-rpc-parameters.png)
 

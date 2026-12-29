@@ -58,4 +58,9 @@
   <ItemGroup>
     <ProjectReference Include="..\DSInternals.Win32.RpcFilters\DSInternals.Win32.RpcFilters.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Expose internal members to unit tests. The public key is only set when the assemblies are strong name signed. -->
+    <InternalsVisibleTo Include="DSInternals.Win32.RpcFilters.Tests" Key="$(StrongNamePublicKey)" />
+  </ItemGroup>
 </Project>

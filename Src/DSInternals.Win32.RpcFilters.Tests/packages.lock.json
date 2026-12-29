@@ -146,6 +146,11 @@
         "resolved": "4.0.2",
         "contentHash": "83PHm/97WR6XuciUicakLXSPDFubMsphUHxQHgkUfHcF8rOjpnlKSjRazhuvcGeqy2co8ZudUNbTM+u5e5Ujow=="
       },
+      "PowerShellStandard.Library": {
+        "type": "Transitive",
+        "resolved": "5.1.1",
+        "contentHash": "e31xJjG+Kjbv6YF3Yq6D4Dl3or8v7LrNF41k3CXrWozW6hR1zcOe5KYuZJaGSiAgLnwP8wcW+I3+IWEzMPZKXQ=="
+      },
       "System.Buffers": {
         "type": "Transitive",
         "resolved": "4.6.1",
@@ -246,6 +251,13 @@
         "dependencies": {
           "System.Memory": "[4.6.3, )"
         }
+      },
+      "dsinternals.win32.rpcfilters.powershell": {
+        "type": "Project",
+        "dependencies": {
+          "DSInternals.Win32.RpcFilters": "[1.3.0, )",
+          "PowerShellStandard.Library": "[5.1.1, )"
+        }
       }
     },
     "net10.0-windows7.0": {
@@ -289,6 +301,12 @@
         "dependencies": {
           "MSTest.Analyzers": "4.0.2"
         }
+      },
+      "System.Diagnostics.EventLog": {
+        "type": "Direct",
+        "requested": "[9.0.4, )",
+        "resolved": "9.0.4",
+        "contentHash": "getRQEXD8idlpb1KW56XuxImMy0FKp2WJPDf3Qr0kI/QKxxJSftqfDFVo0DZ3HCJRLU73qHSruv5q2l5O47jQQ=="
       },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
@@ -362,8 +380,21 @@
         "resolved": "4.0.2",
         "contentHash": "83PHm/97WR6XuciUicakLXSPDFubMsphUHxQHgkUfHcF8rOjpnlKSjRazhuvcGeqy2co8ZudUNbTM+u5e5Ujow=="
       },
+      "PowerShellStandard.Library": {
+        "type": "Transitive",
+        "resolved": "5.1.1",
+        "contentHash": "e31xJjG+Kjbv6YF3Yq6D4Dl3or8v7LrNF41k3CXrWozW6hR1zcOe5KYuZJaGSiAgLnwP8wcW+I3+IWEzMPZKXQ=="
+      },
       "dsinternals.win32.rpcfilters": {
         "type": "Project"
+      },
+      "dsinternals.win32.rpcfilters.powershell": {
+        "type": "Project",
+        "dependencies": {
+          "DSInternals.Win32.RpcFilters": "[1.3.0, )",
+          "PowerShellStandard.Library": "[5.1.1, )",
+          "System.Diagnostics.EventLog": "[9.0.4, )"
+        }
       }
     }
   }

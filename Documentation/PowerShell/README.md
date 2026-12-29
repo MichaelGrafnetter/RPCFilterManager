@@ -14,6 +14,10 @@ The `DSInternals.RpcFilters` PowerShell module provides cmdlets for managing rem
 
 ## DSInternals.RpcFilters Cmdlets
 
+### [ConvertTo-RpcAuditEventLogRecord](ConvertTo-RpcAuditEventLogRecord.md)
+
+Converts generic event log records to RPC audit events, while skipping unrelated events.
+
 ### [Disable-RpcFilterAuditing](Disable-RpcFilterAuditing.md)
 
 Disables security auditing for RPC events.
@@ -37,6 +41,14 @@ Creates a new RPC filter for managing remote procedure call (RPC) traffic based 
 ### [Remove-RpcFilter](Remove-RpcFilter.md)
 
 Removes an existing remote procedure call (RPC) filter.
+
+### [Start-RpcFilterTrace](Start-RpcFilterTrace.md)
+
+Starts an ETW trace session that captures RPC parameter audit events.
+
+### [Stop-RpcFilterTrace](Stop-RpcFilterTrace.md)
+
+Stops the ETW trace session that captures RPC parameter audit events.
 
 ## Domain Controller Hardening Example
 

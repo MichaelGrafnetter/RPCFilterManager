@@ -46,6 +46,8 @@
   <!-- Enable Polyfill argument exception improvements for .NET Framework -->
   <PropertyGroup Condition="'$(TargetFramework)'=='net48'">
     <PolyArgumentExceptions>true</PolyArgumentExceptions>
+    <!-- Hide the Polyfill types from the assemblies that are granted access to internal members through InternalsVisibleTo -->
+    <PolyUseEmbeddedAttribute>true</PolyUseEmbeddedAttribute>
   </PropertyGroup>
 
 </Project>

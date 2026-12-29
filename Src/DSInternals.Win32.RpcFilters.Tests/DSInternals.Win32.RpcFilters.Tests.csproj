@@ -1,8 +1,15 @@
 <Project Sdk="MSTest.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net48;net10.0-windows</TargetFrameworks>
+    <!-- Do not copy the PowerShell module files (*.psd1, *.psm1, *.ps1xml, en-US) of the referenced project to the test output directory. -->
+    <_GetChildProjectCopyToOutputDirectoryItems>false</_GetChildProjectCopyToOutputDirectoryItems>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\DSInternals.Win32.RpcFilters\DSInternals.Win32.RpcFilters.csproj" />
+    <ProjectReference Include="..\DSInternals.Win32.RpcFilters.PowerShell\DSInternals.Win32.RpcFilters.PowerShell.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The PowerShell project only references this assembly at compile time, as it is bundled with PowerShell. -->
+    <PackageReference Include="System.Diagnostics.EventLog" Version="9.0.4" Condition="'$(TargetFramework)' != 'net48'" />
   </ItemGroup>
 </Project>

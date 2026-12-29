@@ -2,9 +2,9 @@
 <Configuration><!--xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/PowerShell/PowerShell/master/src/Schemas/Format.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">-->
   <ViewDefinitions>
     <View>
-      <Name>RpcEventLogRecord</Name>
+      <Name>RpcAuditEventLogRecord</Name>
       <ViewSelectedBy>
-        <TypeName>DSInternals.Win32.RpcFilters.PowerShell.RpcEventLogRecord</TypeName>
+        <TypeName>DSInternals.Win32.RpcFilters.PowerShell.RpcAuditEventLogRecord</TypeName>
       </ViewSelectedBy>
       <TableControl>
         <TableHeaders>
@@ -55,7 +55,14 @@
                 <PropertyName>Allowed</PropertyName>
               </TableColumnItem>
               <TableColumnItem>
-                <ScriptBlock>[System.Security.Principal.NTAccount]::new($PSItem.UserDomain, $PSItem.UserName).Value</ScriptBlock>
+                <ScriptBlock>
+                  if ([string]::IsNullOrEmpty($PSItem.UserAccount)) {
+                    # User names are not present in the RPC parameter audit events.
+                    $PSItem.UserSid
+                  } else {
+                    $PSItem.UserAccount
+                  }
+                </ScriptBlock>
               </TableColumnItem>
               <TableColumnItem>
                 <PropertyName>ProcessName</PropertyName>
