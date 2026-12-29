@@ -160,7 +160,7 @@ Once auditing is enabled, the corresponding RPC events will be created in the `S
 
 ![Windows Security Event Log entry screenshot](../Documentation/Screenshots/event-log-entry.png)
 
-The [Get-RpcFilterEvent](../Documentation//PowerShell/Get-RpcFilterEvent.md) cmdlet can be used to fetch these RPC audit events,
+The [Get-RpcFilterEvent](../Documentation/PowerShell/Get-RpcFilterEvent.md) cmdlet can be used to fetch these RPC audit events,
 and to translate most identifiers into human-readable names:
 
 ![Windows Security Event Log parser screenshot](../Documentation/Screenshots/event-log-parser.png)
@@ -242,6 +242,11 @@ The captured `.etl` file can also be [opened in Windows Event Viewer](https://le
 Conversion to a Wireshark-compatible `.pcapng` file that automatically parses the captured NDR64-encoded parameters is a **planned feature**.
 
 ![Wireshark decoding a reconstructed PsExec service-creation request and displaying the services.exe process](../Documentation/Screenshots/wireshark-psexec-service-creation.png)
+
+### Log Samples
+
+The [Documentation/LogSamples](../Documentation/LogSamples/README.md) directory contains captured data samples:
+`Security` event log exports (`.evtx`) and RPC-Audit event traces (`.etl`) of PsExec being permitted and blocked by RPC filters.
 
 ## Known Base Filtering Engine (BFE) Limitations
 
