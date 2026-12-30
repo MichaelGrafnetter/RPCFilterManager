@@ -63,7 +63,7 @@ When the TCP calls were blocked, the service control manager client retried over
 > [!NOTE]
 > The numbers of events do not include the header record that is present in every `.etl` file.
 
-### 27H1
+### Windows 27H1
 
 The target is a Windows 11 Insider Preview Experimental (Future Platforms) released in November 2026 (build 29712.1013) workgroup computer.
 The service control manager client tried TCP, where it only authenticated as `ANONYMOUS LOGON` (`S-1-5-7`), and used named pipes for the actual work.
