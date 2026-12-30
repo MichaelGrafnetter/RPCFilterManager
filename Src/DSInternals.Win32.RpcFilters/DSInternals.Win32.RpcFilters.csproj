@@ -25,6 +25,8 @@
     <EnablePackageValidation>true</EnablePackageValidation>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>Library for managing Windows RPC Filters.</Description>
+    <!-- The library intentionally supports only net48 and net8.0-windows. -->
+    <NoWarn>$(NoWarn);PolyfillTargetsForNuget</NoWarn>
     <PackageReleaseNotes>
 - More RPC protocols and operation numbers are now translated to human-readable names.
     </PackageReleaseNotes>

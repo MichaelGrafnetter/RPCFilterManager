@@ -11,5 +11,7 @@
   <ItemGroup>
     <!-- The PowerShell project only references this assembly at compile time, as it is bundled with PowerShell. -->
     <PackageReference Include="System.Diagnostics.EventLog" Version="9.0.4" Condition="'$(TargetFramework)' != 'net48'" />
+    <!-- Pin the patched version required by the net48 test dependency graph of MSTest 4.5.3. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" Condition="'$(TargetFramework)' == 'net48'" />
   </ItemGroup>
 </Project>

@@ -205,8 +205,8 @@ public class RpcAuditEventLogRecordTester
         CollectionAssert.AreEqual(DataRepresentation, rpcEvent.DataRepresentation);
         Assert.AreEqual(RpcAuditEventLogRecord.NdrTransferSyntaxId, rpcEvent.TransferSyntaxUUID);
         Assert.AreEqual(new Version(2, 0), rpcEvent.TransferSyntaxVersion);
-        Assert.AreEqual(true, rpcEvent.IsNdr);
-        Assert.AreEqual(false, rpcEvent.IsNdr64);
+        Assert.IsTrue(rpcEvent.IsNdr);
+        Assert.IsFalse(rpcEvent.IsNdr64);
     }
 
     [TestMethod]
@@ -227,8 +227,8 @@ public class RpcAuditEventLogRecordTester
 
         Assert.AreEqual(RpcAuditEventLogRecord.Ndr64TransferSyntaxId, rpcEvent.TransferSyntaxUUID);
         Assert.AreEqual(new Version(1, 0), rpcEvent.TransferSyntaxVersion);
-        Assert.AreEqual(false, rpcEvent.IsNdr);
-        Assert.AreEqual(true, rpcEvent.IsNdr64);
+        Assert.IsFalse(rpcEvent.IsNdr);
+        Assert.IsTrue(rpcEvent.IsNdr64);
     }
 
     [TestMethod]
@@ -271,9 +271,11 @@ public class RpcAuditEventLogRecordTester
                 true,
                 FilterKey);
 
+        Array.Resize(ref data, minimumFieldCount - 1);
+
         Assert.ThrowsExactly<ArgumentException>(() =>
         {
-            _ = new RpcAuditEventLogRecord(eventId, version, TimeCreated, MachineName, ProcessId, data[..(minimumFieldCount - 1)]);
+            _ = new RpcAuditEventLogRecord(eventId, version, TimeCreated, MachineName, ProcessId, data);
         });
     }
 

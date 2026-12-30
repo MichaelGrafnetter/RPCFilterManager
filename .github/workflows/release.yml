@@ -50,7 +50,7 @@ jobs:
       powershell-module-release-notes: ${{ steps.get-module-info.outputs.release-notes }}
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7.0.1
 
     - name: Restore Strong Name Key
       if: ${{ inputs.strong_name_sign }}
@@ -71,7 +71,7 @@ jobs:
         }
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v6.1.0
       with:
           cache: true
           cache-dependency-path: 'Src/*/packages.lock.json'
@@ -84,7 +84,7 @@ jobs:
 
     - name: Cache DotNet Global Tools
       id: cache-dotnet-globaltools
-      uses: actions/cache@v4
+      uses: actions/cache@v6.1.0
       if: ${{ inputs.certificate_sign }}
       with:
         path: ~/.dotnet/tools
@@ -97,7 +97,7 @@ jobs:
         dotnet tool install --global --prerelease sign
 
     - name: Azure Login
-      uses: azure/login@v2
+      uses: azure/login@v3.1.1
       if: ${{ inputs.certificate_sign }}
       with:
         client-id: ${{ secrets.SIGNING_CLIENT_ID }}
@@ -145,7 +145,7 @@ jobs:
         echo 'EOF' >> $env:GITHUB_OUTPUT
 
     - name: Upload PowerShell Module as Artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7.0.2
       id: upload-powershell
       with:
         name: PowerShell
@@ -170,7 +170,7 @@ jobs:
         --verbosity Information
 
     - name: Upload NuGet Packages as Artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7.0.2
       id: upload-nuget
       with:
         name: NuGet
@@ -183,12 +183,12 @@ jobs:
     needs: build
     steps:
       - name: Download NuGet Packages
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8.0.2
         with:
           artifact-ids: ${{ needs.build.outputs.nuget-artifact-id }}
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: 8.x
 
@@ -203,7 +203,7 @@ jobs:
     needs: build
     steps:
       - name: Download PowerShell Module
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8.0.2
         with:
           artifact-ids: ${{ needs.build.outputs.powershell-artifact-id }}
 
@@ -219,10 +219,10 @@ jobs:
     needs: build
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7.0.1
 
     - name: Download PowerShell Module
-      uses: actions/download-artifact@v5
+      uses: actions/download-artifact@v8.0.2
       with:
         artifact-ids: ${{ needs.build.outputs.powershell-artifact-id }}
         path: GitHub/Module

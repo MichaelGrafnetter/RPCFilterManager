@@ -7,6 +7,12 @@ on:
     paths:
     - 'Src/**'
     - '.github/workflows/autobuild.yml'
+  pull_request:
+    branches:
+    - main
+    paths:
+    - 'Src/**'
+    - '.github/workflows/autobuild.yml'
 
 jobs:
   build:
@@ -23,10 +29,10 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7.0.1
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v6.1.0
       with:
           cache: true
           cache-dependency-path: 'Src/*/packages.lock.json'
@@ -40,7 +46,7 @@ jobs:
         dotnet build --configuration Debug --no-restore
 
     - name: Upload PowerShell Module as Artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: PowerShell
         path: Build/bin/DSInternals.Win32.RpcFilters.PowerShell/Release/*
@@ -49,7 +55,7 @@ jobs:
       run: dotnet pack --configuration Release --no-build
 
     - name: Upload NuGet Packages as Artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: NuGet
         path: Build/package/release/*nupkg
@@ -62,8 +68,9 @@ jobs:
       run: Src/DSInternals.Win32.RpcFilters.PowerShell/Test.ps1 -ModulePath "${{github.workspace}}/Build/bin/DSInternals.Win32.RpcFilters.PowerShell/Debug/DSInternals.RpcFilters"
 
     - name: Publish Test Results
-      uses: EnricoMi/publish-unit-test-result-action/windows@v2
-      if: always()
+      uses: EnricoMi/publish-unit-test-result-action/windows@v2.26.0
+      # The token of a pull request from a fork cannot write checks or pull-request results.
+      if: ${{ always() && (github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork) }}
       with:
         # Publish the MSTest and Pester results to the GitHub Checks API
         files: |
@@ -71,7 +78,7 @@ jobs:
           Build\TestResults\*.xml
 
     - name: Upload Test Results
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: TestResults
         path: |
