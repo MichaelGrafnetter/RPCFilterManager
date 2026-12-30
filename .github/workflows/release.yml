@@ -132,10 +132,12 @@ jobs:
 
     - name: Get PowerShell Module Info
       shell: pwsh
+      working-directory: Build/bin/DSInternals.Win32.RpcFilters.PowerShell/Release
       id: get-module-info
       run: |
-        [hashtable] $manifest = Import-PowerShellDataFile -Path ./Src/DSInternals.Win32.RpcFilters.PowerShell/DSInternals.RpcFilters.psd1
-        [string] $version = $manifest.ModuleVersion
+        [System.Management.Automation.PSModuleInfo] $manifest =
+          Test-ModuleManifest -Path ./DSInternals.RpcFilters/DSInternals.RpcFilters.psd1 -ErrorAction Stop
+        [string] $version = $manifest.Version
         [string] $releaseNotes = $manifest.PrivateData.PSData.ReleaseNotes
 
         echo "version=$version" >> $env:GITHUB_OUTPUT
