@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+
+- Added the `Start-RpcFilterTrace` and `Stop-RpcFilterTrace` cmdlets for capturing RPC parameter audit events.
+- Added support for reading saved event log (`.evtx`) and event trace log (`.etl`) files with `Get-RpcFilterEvent`.
+- Added the `ConvertTo-RpcAuditEventLogRecord` cmdlet for converting events returned by `Get-WinEvent`.
+
+### Changed
+
+- Replaced `RpcEventLogRecord` with `RpcAuditEventLogRecord`. This is a breaking type-name change.
+
+### Fixed
+
+- `Get-RpcFilterEvent` now correctly distinguishes RPC server failures from calls blocked by WFP.
+
 ## [1.3] - 2026-01-28
 
 ### Added

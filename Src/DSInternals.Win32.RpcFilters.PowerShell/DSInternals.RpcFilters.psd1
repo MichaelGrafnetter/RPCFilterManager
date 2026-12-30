@@ -121,8 +121,9 @@ PrivateData = @{
         # ReleaseNotes of this module
         ReleaseNotes = @'
 - Added the Start-RpcFilterTrace and Stop-RpcFilterTrace cmdlets for capturing RPC parameter audit events.
-- The Get-RpcFilterEvent cmdlet can now read saved event log (.evtx) and event trace log (.etl) files and accepts events from the Get-WinEvent cmdlet.
+- The Get-RpcFilterEvent cmdlet now reads saved event log (.evtx) or event trace log (.etl) files.
 - Added the ConvertTo-RpcAuditEventLogRecord cmdlet for converting events fetched by the Get-WinEvent cmdlet.
+- Fixed Get-RpcFilterEvent to distinguish RPC server failures from calls blocked by WFP.
 '@
 
         # Prerelease string of this module
