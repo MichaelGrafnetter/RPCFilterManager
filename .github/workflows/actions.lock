@@ -18,6 +18,7 @@ workflows:
         - 'actions/setup-dotnet@v6.1.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'azure/login@v3.1.1'
+        - 'nuget/login@v1.2.0'
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
         ref: 'v6.1.0'
@@ -66,3 +67,8 @@ dependencies:
         commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
+    'nuget/login@v1.2.0':
+        ref: 'v1.2.0'
+        commit: 'sha1-8d196754b4036150537f80ac539e15c2f1028841'
+        owner_id: 968310
+        repo_id: 1037624552
