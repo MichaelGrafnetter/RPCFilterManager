@@ -123,6 +123,34 @@ Describe 'Get-RpcFilterEvent' {
             }
         }
 
+        It 'detects event trace logs through wildcards' {
+            [string] $logFilePath = Join-Path -Path $TestDrive -ChildPath 'RpcAudit.etl'
+            Set-Content -Path $logFilePath -Value 'Dummy event trace log'
+
+            [string] $logFilePattern = Join-Path -Path $TestDrive -ChildPath 'RpcAudit.et?'
+            Get-RpcFilterEvent -LogFilePath $logFilePattern | Should -BeNullOrEmpty
+
+            Should -Invoke -CommandName Get-WinEvent -ModuleName $AuditingModuleName -Times 1 -Exactly -ParameterFilter {
+                $Path.Count -eq 1 -and
+                $Path[0] -eq $logFilePattern -and
+                $Oldest
+            }
+        }
+
+        It 'reads mixed event log formats in chronological order' {
+            [string] $logFileBasePath = Join-Path -Path $TestDrive -ChildPath 'RpcAudit'
+            Set-Content -Path "$logFileBasePath.etl","$logFileBasePath.evtx" -Value 'Dummy log'
+
+            [string] $logFilePattern = "$logFileBasePath.*"
+            Get-RpcFilterEvent -LogFilePath $logFilePattern | Should -BeNullOrEmpty
+
+            Should -Invoke -CommandName Get-WinEvent -ModuleName $AuditingModuleName -Times 1 -Exactly -ParameterFilter {
+                $Path.Count -eq 1 -and
+                $Path[0] -eq $logFilePattern -and
+                $Oldest
+            }
+        }
+
         It 'leaves the event count limit to the Get-WinEvent cmdlet' {
             Get-RpcFilterEvent -LogFilePath 'Security.evtx' -MaxEvents 7
             Get-RpcFilterEvent -LogFilePath 'RpcAudit.etl' -MaxEvents 7
@@ -140,14 +168,19 @@ Describe 'Get-RpcFilterEvent' {
             }
         }
 
-        It 'only accepts a single log file' {
+        It 'accepts multiple log files' {
             [string] $firstLogFilePath = Join-Path -Path $TestDrive -ChildPath 'First.evtx'
             [string] $secondLogFilePath = Join-Path -Path $TestDrive -ChildPath 'Second.etl'
             Set-Content -Path $firstLogFilePath,$secondLogFilePath -Value 'Dummy log'
 
-            (Get-Command -Name Get-RpcFilterEvent).Parameters['LogFilePath'].ParameterType | Should -Be ([string])
-            { Get-RpcFilterEvent -LogFilePath $firstLogFilePath,$secondLogFilePath } | Should -Throw
-            Should -Invoke -CommandName Get-WinEvent -ModuleName $AuditingModuleName -Times 0 -Exactly
+            (Get-Command -Name Get-RpcFilterEvent).Parameters['LogFilePath'].ParameterType | Should -Be ([string[]])
+            Get-RpcFilterEvent -LogFilePath $firstLogFilePath,$secondLogFilePath | Should -BeNullOrEmpty
+            Should -Invoke -CommandName Get-WinEvent -ModuleName $AuditingModuleName -Times 1 -Exactly -ParameterFilter {
+                $Path.Count -eq 2 -and
+                $Path[0] -eq $firstLogFilePath -and
+                $Path[1] -eq $secondLogFilePath -and
+                $Oldest
+            }
         }
 
         It 'does not suppress the error of the Get-WinEvent cmdlet when the log file contains no RPC events' {

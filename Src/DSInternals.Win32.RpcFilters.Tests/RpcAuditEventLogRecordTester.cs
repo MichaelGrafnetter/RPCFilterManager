@@ -93,6 +93,22 @@ public class RpcAuditEventLogRecordTester
     }
 
     [TestMethod]
+    [DataRow((byte)0, DisplayName = "Version 0")]
+    [DataRow((byte)1, DisplayName = "Version 1")]
+    public void RpcAuditEventLogRecord_TraceEvent_FailurePermittedByWfp(byte version)
+    {
+        object?[] data = version == 0
+            ? CreateEventData(UserSid, CreateSocketAddress(LoopbackSocketAddress), 5u, false)
+            : CreateEventData(UserSid, CreateSocketAddress(LoopbackSocketAddress), 5u, false, FilterKey);
+
+        RpcAuditEventLogRecord rpcEvent = new(RpcAuditEventLogRecord.RpcAuditTraceFailureEventId, version, TimeCreated, MachineName, ProcessId, data);
+
+        Assert.IsTrue(rpcEvent.Allowed);
+        Assert.AreEqual(5u, rpcEvent.ErrorCode);
+        Assert.IsNull(rpcEvent.Buffer);
+    }
+
+    [TestMethod]
     public void RpcAuditEventLogRecord_TraceEvent_Version1_Success()
     {
         // Version 1 appends the drep and FilterKey fields.
@@ -225,6 +241,39 @@ public class RpcAuditEventLogRecordTester
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
         {
             _ = new RpcAuditEventLogRecord(RpcAuditEventLogRecord.RpcAuditTraceSuccessEventId, (byte?)version, TimeCreated, MachineName, ProcessId, data);
+        });
+    }
+
+    [TestMethod]
+    [DataRow(RpcAuditEventLogRecord.RpcAuditTraceSuccessEventId, (byte)0, 15, DisplayName = "Success version 0")]
+    [DataRow(RpcAuditEventLogRecord.RpcAuditTraceSuccessEventId, (byte)1, 17, DisplayName = "Success version 1")]
+    [DataRow(RpcAuditEventLogRecord.RpcAuditTraceSuccessEventId, (byte)2, 20, DisplayName = "Success version 2")]
+    [DataRow(RpcAuditEventLogRecord.RpcAuditTraceFailureEventId, (byte)0, 15, DisplayName = "Failure version 0")]
+    [DataRow(RpcAuditEventLogRecord.RpcAuditTraceFailureEventId, (byte)1, 16, DisplayName = "Failure version 1")]
+    [DataRow(RpcAuditEventLogRecord.RpcAuditTraceFailureEventId, (byte)2, 16, DisplayName = "Failure version 2")]
+    public void RpcAuditEventLogRecord_TraceEvent_InsufficientData(int eventId, byte version, int minimumFieldCount)
+    {
+        object?[] data = eventId == RpcAuditEventLogRecord.RpcAuditTraceSuccessEventId
+            ? CreateEventData(
+                UserSid,
+                CreateSocketAddress(LoopbackSocketAddress),
+                (uint)ArgumentBuffer.Length,
+                ArgumentBuffer,
+                DataRepresentation,
+                FilterKey,
+                RpcAuditEventLogRecord.NdrTransferSyntaxId,
+                (ushort)2,
+                (ushort)0)
+            : CreateEventData(
+                UserSid,
+                CreateSocketAddress(LoopbackSocketAddress),
+                5u,
+                true,
+                FilterKey);
+
+        Assert.ThrowsExactly<ArgumentException>(() =>
+        {
+            _ = new RpcAuditEventLogRecord(eventId, version, TimeCreated, MachineName, ProcessId, data[..(minimumFieldCount - 1)]);
         });
     }
 

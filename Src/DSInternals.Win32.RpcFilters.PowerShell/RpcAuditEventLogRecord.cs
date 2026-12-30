@@ -87,6 +87,26 @@ public class RpcAuditEventLogRecord
     private const byte LatestRpcAuditTraceEventVersion = 2;
 
     /// <summary>
+    /// Minimum number of data fields in a version 0 success or failure event.
+    /// </summary>
+    private const int RpcAuditTraceVersion0MinimumFieldCount = 15;
+
+    /// <summary>
+    /// Minimum number of data fields in a version 1 success event.
+    /// </summary>
+    private const int RpcAuditTraceSuccessVersion1MinimumFieldCount = RpcAuditTraceVersion0MinimumFieldCount + 2;
+
+    /// <summary>
+    /// Minimum number of data fields in a version 2 success event.
+    /// </summary>
+    private const int RpcAuditTraceSuccessVersion2MinimumFieldCount = RpcAuditTraceSuccessVersion1MinimumFieldCount + 3;
+
+    /// <summary>
+    /// Minimum number of data fields in a version 1 or 2 failure event.
+    /// </summary>
+    private const int RpcAuditTraceFailureVersion1MinimumFieldCount = RpcAuditTraceVersion0MinimumFieldCount + 1;
+
+    /// <summary>
     /// ID of the System process, which is the same on all supported versions of Windows.
     /// </summary>
     private const uint SystemProcessId = 4;
@@ -509,13 +529,13 @@ public class RpcAuditEventLogRecord
     /// <remarks>
     /// Newer versions of the events only append fields to the older ones. Versions 0 to 2 are supported.
     /// </remarks>
-    /// <exception cref="ArgumentOutOfRangeException">The version of the event is not supported.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The event ID or version is not supported.</exception>
+    /// <exception cref="ArgumentException">The event data does not contain the minimum number of fields required by the event ID and version.</exception>
     private void LoadRpcAuditTraceEvent(int eventId, byte? version, DateTime? timeCreated, string? machineName, int? processId, IReadOnlyList<object?> data)
     {
         // Process system properties
         this.TimeCreated = timeCreated;
         this.MachineName = machineName;
-        this.Allowed = eventId == RpcAuditTraceSuccessEventId;
 
         // The event is emitted by the RPC runtime of the server process.
         this.ProcessId = (uint)(processId ?? default);
@@ -523,6 +543,27 @@ public class RpcAuditEventLogRecord
         if (version is null or > LatestRpcAuditTraceEventVersion)
         {
             throw new ArgumentOutOfRangeException(nameof(version), version, "The version of the RPC audit trace event is not supported.");
+        }
+
+        int minimumFieldCount = eventId switch
+        {
+            RpcAuditTraceSuccessEventId => version switch
+            {
+                0 => RpcAuditTraceVersion0MinimumFieldCount,
+                1 => RpcAuditTraceSuccessVersion1MinimumFieldCount,
+                _ => RpcAuditTraceSuccessVersion2MinimumFieldCount
+            },
+            RpcAuditTraceFailureEventId => version == 0 ?
+                RpcAuditTraceVersion0MinimumFieldCount :
+                RpcAuditTraceFailureVersion1MinimumFieldCount,
+            _ => throw new ArgumentOutOfRangeException(nameof(eventId), eventId, "The event ID of the RPC audit trace event is not supported.")
+        };
+
+        if (data.Count < minimumFieldCount)
+        {
+            throw new ArgumentException(
+                FormattableString.Invariant($"The RPC audit trace event data has {data.Count} fields, but at least {minimumFieldCount} are required for event ID {eventId}, version {version}."),
+                nameof(data));
         }
 
         // Fields that are present in all versions of both events: InterfaceUuid, OpNum, SubjectUserSid, SubjectLogonId,
@@ -539,11 +580,12 @@ public class RpcAuditEventLogRecord
         // Event data stores OpNums as UInt32, but the actual data range should not exceed UInt16
         this.OperationNumber = unchecked((ushort)Convert.ToUInt32(data[1], CultureInfo.InvariantCulture));
 
-        if (this.Allowed)
+        if (eventId == RpcAuditTraceSuccessEventId)
         {
             // Success event: BufferSize, Buffer
             // Added in version 1: drep, FilterKey
             // Added in version 2: TransferSyntaxGuid, TransferSyntaxMajorVersion, TransferSyntaxMinorVersion
+            this.Allowed = true;
             this.Buffer = data[14] as byte[];
 
             if (version >= 1)
@@ -565,6 +607,7 @@ public class RpcAuditEventLogRecord
             // Failure event: ErrorCode, IsBlockedByWFP
             // Added in version 1: FilterKey
             this.ErrorCode = Convert.ToUInt32(data[13], CultureInfo.InvariantCulture);
+            this.Allowed = !Convert.ToBoolean(data[14], CultureInfo.InvariantCulture);
 
             if (version >= 1)
             {

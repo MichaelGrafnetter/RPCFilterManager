@@ -30,7 +30,7 @@ if ($env:OS -ne 'Windows_NT') {
     The name of the computer to query.
 
 .PARAMETER LogFilePath
-    The path to a saved event log (.evtx) file or to an event trace log (.etl) file.
+    One or more paths to saved event log (.evtx) files or to event trace log (.etl) files.
 
 .PARAMETER InputObject
     The event log records to convert, as returned by the Get-WinEvent cmdlet.
@@ -62,7 +62,7 @@ function Get-RpcFilterEvent {
         [ValidateNotNullOrEmpty()]
         [SupportsWildcards()]
         [Alias('LogFile', 'Path', 'FilePath')]
-        [string] $LogFilePath,
+        [string[]] $LogFilePath,
 
         [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'InputObject')]
         [ValidateNotNull()]
@@ -91,10 +91,17 @@ function Get-RpcFilterEvent {
                     -ResolveProcessIdentifier:$ResolveProcessIdentifier.IsPresent
             }
             'LogFile' {
-                # Event trace logs can only be read in the chronological order.
-                [bool] $isTraceLog = [System.IO.Path]::GetExtension($LogFilePath) -eq '.etl'
+                # Resolve wildcards only for format detection. Get-WinEvent remains responsible for validating and reporting path errors.
+                [string[]] $resolvedLogFilePaths =
+                    Resolve-Path -Path $LogFilePath -ErrorAction SilentlyContinue |
+                        ForEach-Object -MemberName ProviderPath
 
-                # The path is resolved and validated by the Get-WinEvent cmdlet, which also reports all the errors.
+                # Event trace logs can only be read in the chronological order.
+                [bool] $isTraceLog = @(
+                    $LogFilePath + $resolvedLogFilePaths |
+                        Where-Object { [System.IO.Path]::GetExtension($PSItem) -ieq '.etl' }
+                ).Count -gt 0
+
                 # Only the RPC audit events are returned, so the trace header and other unrelated events do not count towards the limit.
                 Get-WinEvent -Path $LogFilePath -FilterXPath ([DSInternals.Win32.RpcFilters.PowerShell.RpcAuditEventLogRecord]::RpcEventXPathFilter) -MaxEvents $MaxEvents -Oldest:$isTraceLog |
                     ConvertTo-RpcAuditEventLogRecord `
