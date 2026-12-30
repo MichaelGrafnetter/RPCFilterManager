@@ -69,7 +69,7 @@ Describe 'Cmdlets' {
             }
         }
 
-        It 'RpcEventLogRecord can be serialized to CLI XML' {
+        It 'RpcAuditEventLogRecord can be serialized to CLI XML' {
             Set-ItResult -Inconclusive -Because 'this test is not implemented yet.'
         }
     }

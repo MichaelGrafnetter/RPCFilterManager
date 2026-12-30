@@ -2,6 +2,158 @@
 <helpItems schema="maml" xmlns="http://msh">
   <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
     <command:details>
+      <command:name>ConvertTo-RpcAuditEventLogRecord</command:name>
+      <command:verb>ConvertTo</command:verb>
+      <command:noun>RpcAuditEventLogRecord</command:noun>
+      <maml:description>
+        <maml:para>Converts generic event log records to RPC audit events, while skipping unrelated events.</maml:para>
+      </maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>This cmdlet converts event log records, which have been retrieved by the Get-WinEvent cmdlet, to RPC audit events with most identifiers translated into human-readable names.</maml:para>
+      <maml:para>Two kinds of events are supported: Event ID 5712 (A Remote Procedure Call was attempted) from the Security log and the RPC parameter audit events emitted by the Microsoft-Windows-RPC-Audit ETW provider, which can be captured using the Start-RpcFilterTrace cmdlet. All other events are silently skipped, so the input does not need to be filtered beforehand.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>ConvertTo-RpcAuditEventLogRecord</maml:name>
+        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue)" position="1" aliases="none">
+          <maml:name>EventRecord</maml:name>
+          <maml:description>
+            <maml:para>The event log record to be converted, as returned by the Get-WinEvent cmdlet.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">EventLogRecord</command:parameterValue>
+          <dev:type>
+            <maml:name>EventLogRecord</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>ResolveProcessIdentifier</maml:name>
+          <maml:description>
+            <maml:para>Indicates that process IDs should be translated to process names. This is only needed for RPC parameter audit events, as the Security log events already contain the process names. The process IDs are matched against the processes that are still running on the local computer, so the results are only meaningful for events that have been logged by this computer.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+          <maml:name>ResolveSecurityIdentifier</maml:name>
+          <maml:description>
+            <maml:para>Indicates that security identifiers (SIDs) should be translated to user names and domains. This is only needed for RPC parameter audit events, as the Security log events already contain the user names. The translation is performed by the local computer.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue)" position="1" aliases="none">
+        <maml:name>EventRecord</maml:name>
+        <maml:description>
+          <maml:para>The event log record to be converted, as returned by the Get-WinEvent cmdlet.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">EventLogRecord</command:parameterValue>
+        <dev:type>
+          <maml:name>EventLogRecord</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>ResolveProcessIdentifier</maml:name>
+        <maml:description>
+          <maml:para>Indicates that process IDs should be translated to process names. This is only needed for RPC parameter audit events, as the Security log events already contain the process names. The process IDs are matched against the processes that are still running on the local computer, so the results are only meaningful for events that have been logged by this computer.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="none">
+        <maml:name>ResolveSecurityIdentifier</maml:name>
+        <maml:description>
+          <maml:para>Indicates that security identifiers (SIDs) should be translated to user names and domains. This is only needed for RPC parameter audit events, as the Security log events already contain the user names. The translation is performed by the local computer.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>System.Diagnostics.Eventing.Reader.EventLogRecord</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para></maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>DSInternals.Win32.RpcFilters.PowerShell.RpcAuditEventLogRecord</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para></maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para></maml:para>
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- Example 1 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; Get-WinEvent -FilterHashtable @{ LogName = 'Security'; ProviderName = 'Microsoft-Windows-Security-Auditing'; Id = 5712 } |
+            ConvertTo-RpcAuditEventLogRecord</dev:code>
+        <dev:remarks>
+          <maml:para>Converts the RPC audit events from the Security log of the local computer.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- Example 2 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; Get-WinEvent -Path 'C:\PerfLogs\RpcParameterAudit.etl' -Oldest |
+            ConvertTo-RpcAuditEventLogRecord -ResolveSecurityIdentifier -ResolveProcessIdentifier</dev:code>
+        <dev:remarks>
+          <maml:para>Converts the RPC parameter audit events from an event trace log and translates the SIDs and process IDs they contain to names.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version:</maml:linkText>
+        <maml:uri>https://github.com/MichaelGrafnetter/RPCFilterManager/blob/main/Documentation/PowerShell/ConvertTo-RpcAuditEventLogRecord.md</maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Get-RpcFilterEvent</maml:linkText>
+        <maml:uri></maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Start-RpcFilterTrace</maml:linkText>
+        <maml:uri></maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Enable-RpcFilterAuditing</maml:linkText>
+        <maml:uri></maml:uri>
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
+    <command:details>
       <command:name>Disable-RpcFilterAuditing</command:name>
       <command:verb>Disable</command:verb>
       <command:noun>RpcFilterAuditing</command:noun>
@@ -177,6 +329,10 @@ Exclusion Setting :
     </command:examples>
     <command:relatedLinks>
       <maml:navigationLink>
+        <maml:linkText>Online Version:</maml:linkText>
+        <maml:uri>https://github.com/MichaelGrafnetter/RPCFilterManager/blob/main/Documentation/PowerShell/Get-RpcFilterAuditing.md</maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
         <maml:linkText>Enable-RpcFilterAuditing</maml:linkText>
         <maml:uri></maml:uri>
       </maml:navigationLink>
@@ -188,11 +344,13 @@ Exclusion Setting :
       <command:verb>Get</command:verb>
       <command:noun>RpcFilterEvent</command:noun>
       <maml:description>
-        <maml:para>Gets RPC audit events from the Security log.</maml:para>
+        <maml:para>Gets RPC audit events from the Security log, from event log files, or from existing event log records.</maml:para>
       </maml:description>
     </command:details>
     <maml:description>
       <maml:para>This cmdlet retrieves RPC audit events from the Security log on the specified computer. By default, it retrieves events from the local computer. The maximum number of events to retrieve can be specified using the -MaxEvents parameter. The cmdlet must be run with elevated privileges to access the Security log.</maml:para>
+      <maml:para>The events can alternatively be loaded from a saved event log (.evtx) file or from an event trace log (.etl) file, by using the -LogFilePath parameter. Event log records that have already been retrieved by the Get-WinEvent cmdlet can be sent to this cmdlet through the pipeline. Unrelated events are silently skipped.</maml:para>
+      <maml:para>Two kinds of events are supported: Event ID 5712 (A Remote Procedure Call was attempted) from the Security log and the RPC parameter audit events emitted by the Microsoft-Windows-RPC-Audit ETW provider, which can be captured using the Start-RpcFilterTrace cmdlet. The RPC parameter audit events of successful calls contain the argument buffer. Depending on the Windows version, they also contain the key of the matching RPC filter or the remote IP address. They identify the user only by SID and the server process only by ID; use the -ResolveSecurityIdentifier and -ResolveProcessIdentifier parameters to translate these to names.</maml:para>
     </maml:description>
     <command:syntax>
       <command:syntaxItem>
@@ -212,7 +370,7 @@ Exclusion Setting :
         <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="2" aliases="none">
           <maml:name>MaxEvents</maml:name>
           <maml:description>
-            <maml:para>The maximum number of events to retrieve.</maml:para>
+            <maml:para>The maximum number of events to retrieve from each computer or from the log file. In event trace log (.etl) files, events that are not RPC audit events count towards this limit.</maml:para>
           </maml:description>
           <command:parameterValue required="true" variableLength="false">Int64</command:parameterValue>
           <dev:type>
@@ -220,6 +378,114 @@ Exclusion Setting :
             <maml:uri />
           </dev:type>
           <dev:defaultValue>9223372036854775807</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="ResolvePid, ResolveProcessId, ResolveProcess, ResolveProcessName">
+          <maml:name>ResolveProcessIdentifier</maml:name>
+          <maml:description>
+            <maml:para>Indicates that process IDs should be translated to process names. This is only needed for RPC parameter audit events, as the Security log events already contain the process names. The process IDs are matched against the processes that are still running on the local computer, so the results are only meaningful for events that have been logged by this computer.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="ResolveSid, ResolveUser, ResolveUserName">
+          <maml:name>ResolveSecurityIdentifier</maml:name>
+          <maml:description>
+            <maml:para>Indicates that security identifiers (SIDs) should be translated to user names and domains. This is only needed for RPC parameter audit events, as the Security log events already contain the user names. The translation is performed by the local computer.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+      <command:syntaxItem>
+        <maml:name>Get-RpcFilterEvent</maml:name>
+        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue)" position="1" aliases="EventRecord">
+          <maml:name>InputObject</maml:name>
+          <maml:description>
+            <maml:para>The event log records to convert, as returned by the Get-WinEvent cmdlet. Records that are not RPC audit events are skipped.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">EventLogRecord[]</command:parameterValue>
+          <dev:type>
+            <maml:name>EventLogRecord[]</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="ResolvePid, ResolveProcessId, ResolveProcess, ResolveProcessName">
+          <maml:name>ResolveProcessIdentifier</maml:name>
+          <maml:description>
+            <maml:para>Indicates that process IDs should be translated to process names. This is only needed for RPC parameter audit events, as the Security log events already contain the process names. The process IDs are matched against the processes that are still running on the local computer, so the results are only meaningful for events that have been logged by this computer.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="ResolveSid, ResolveUser, ResolveUserName">
+          <maml:name>ResolveSecurityIdentifier</maml:name>
+          <maml:description>
+            <maml:para>Indicates that security identifiers (SIDs) should be translated to user names and domains. This is only needed for RPC parameter audit events, as the Security log events already contain the user names. The translation is performed by the local computer.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+      <command:syntaxItem>
+        <maml:name>Get-RpcFilterEvent</maml:name>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="2" aliases="none">
+          <maml:name>MaxEvents</maml:name>
+          <maml:description>
+            <maml:para>The maximum number of events to retrieve from each computer or from the log file. In event trace log (.etl) files, events that are not RPC audit events count towards this limit.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">Int64</command:parameterValue>
+          <dev:type>
+            <maml:name>Int64</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>9223372036854775807</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="true" variableLength="true" globbing="true" pipelineInput="False" position="named" aliases="LogFile, Path, FilePath">
+          <maml:name>LogFilePath</maml:name>
+          <maml:description>
+            <maml:para>The path to a saved event log (.evtx) file or to an event trace log (.etl) file. The path is resolved and validated by the Get-WinEvent cmdlet, so wildcard characters are permitted. Events from .evtx files are returned from the newest to the oldest, while events from .etl files are returned in the chronological order.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="ResolvePid, ResolveProcessId, ResolveProcess, ResolveProcessName">
+          <maml:name>ResolveProcessIdentifier</maml:name>
+          <maml:description>
+            <maml:para>Indicates that process IDs should be translated to process names. This is only needed for RPC parameter audit events, as the Security log events already contain the process names. The process IDs are matched against the processes that are still running on the local computer, so the results are only meaningful for events that have been logged by this computer.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
+        </command:parameter>
+        <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="ResolveSid, ResolveUser, ResolveUserName">
+          <maml:name>ResolveSecurityIdentifier</maml:name>
+          <maml:description>
+            <maml:para>Indicates that security identifiers (SIDs) should be translated to user names and domains. This is only needed for RPC parameter audit events, as the Security log events already contain the user names. The translation is performed by the local computer.</maml:para>
+          </maml:description>
+          <dev:type>
+            <maml:name>SwitchParameter</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>False</dev:defaultValue>
         </command:parameter>
       </command:syntaxItem>
     </command:syntax>
@@ -236,10 +502,34 @@ Exclusion Setting :
         </dev:type>
         <dev:defaultValue>Localhost</dev:defaultValue>
       </command:parameter>
+      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="True (ByValue)" position="1" aliases="EventRecord">
+        <maml:name>InputObject</maml:name>
+        <maml:description>
+          <maml:para>The event log records to convert, as returned by the Get-WinEvent cmdlet. Records that are not RPC audit events are skipped.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">EventLogRecord[]</command:parameterValue>
+        <dev:type>
+          <maml:name>EventLogRecord[]</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="true" variableLength="true" globbing="true" pipelineInput="False" position="named" aliases="LogFile, Path, FilePath">
+        <maml:name>LogFilePath</maml:name>
+        <maml:description>
+          <maml:para>The path to a saved event log (.evtx) file or to an event trace log (.etl) file. The path is resolved and validated by the Get-WinEvent cmdlet, so wildcard characters are permitted. Events from .evtx files are returned from the newest to the oldest, while events from .etl files are returned in the chronological order.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
       <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="2" aliases="none">
         <maml:name>MaxEvents</maml:name>
         <maml:description>
-          <maml:para>The maximum number of events to retrieve.</maml:para>
+          <maml:para>The maximum number of events to retrieve from each computer or from the log file. In event trace log (.etl) files, events that are not RPC audit events count towards this limit.</maml:para>
         </maml:description>
         <command:parameterValue required="true" variableLength="false">Int64</command:parameterValue>
         <dev:type>
@@ -248,12 +538,53 @@ Exclusion Setting :
         </dev:type>
         <dev:defaultValue>9223372036854775807</dev:defaultValue>
       </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="ResolvePid, ResolveProcessId, ResolveProcess, ResolveProcessName">
+        <maml:name>ResolveProcessIdentifier</maml:name>
+        <maml:description>
+          <maml:para>Indicates that process IDs should be translated to process names. This is only needed for RPC parameter audit events, as the Security log events already contain the process names. The process IDs are matched against the processes that are still running on the local computer, so the results are only meaningful for events that have been logged by this computer.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
+      <command:parameter required="false" variableLength="true" globbing="false" pipelineInput="False" position="named" aliases="ResolveSid, ResolveUser, ResolveUserName">
+        <maml:name>ResolveSecurityIdentifier</maml:name>
+        <maml:description>
+          <maml:para>Indicates that security identifiers (SIDs) should be translated to user names and domains. This is only needed for RPC parameter audit events, as the Security log events already contain the user names. The translation is performed by the local computer.</maml:para>
+        </maml:description>
+        <command:parameterValue required="false" variableLength="false">SwitchParameter</command:parameterValue>
+        <dev:type>
+          <maml:name>SwitchParameter</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>False</dev:defaultValue>
+      </command:parameter>
     </command:parameters>
-    <command:inputTypes />
+    <command:inputTypes>
+      <command:inputType>
+        <dev:type>
+          <maml:name>System.String</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para></maml:para>
+        </maml:description>
+      </command:inputType>
+      <command:inputType>
+        <dev:type>
+          <maml:name>System.Diagnostics.Eventing.Reader.EventLogRecord[]</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para></maml:para>
+        </maml:description>
+      </command:inputType>
+    </command:inputTypes>
     <command:returnValues>
       <command:returnValue>
         <dev:type>
-          <maml:name>DSInternals.Win32.RpcFilters.PowerShell.RpcEventLogRecord</maml:name>
+          <maml:name>DSInternals.Win32.RpcFilters.PowerShell.RpcAuditEventLogRecord</maml:name>
         </dev:type>
         <maml:description>
           <maml:para></maml:para>
@@ -280,6 +611,37 @@ Exclusion Setting :
           <maml:para>Retrieves the last 100 RPC audit events from the Security log on the specified remote computer.</maml:para>
         </dev:remarks>
       </command:example>
+      <command:example>
+        <maml:title>-------------------------- Example 3 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; Get-RpcFilterEvent -LogFilePath security.evtx</dev:code>
+        <dev:remarks>
+          <maml:para>Retrieves RPC audit events from a saved Security log.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- Example 4 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; Get-RpcFilterEvent -LogFilePath rpc-audit.etl</dev:code>
+        <dev:remarks>
+          <maml:para>Retrieves RPC parameter audit events from an event trace log, which was previously captured using the Start-RpcFilterTrace and Stop-RpcFilterTrace cmdlets.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- Example 5 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; Get-WinEvent -FilterHashtable @{ LogName = 'Security'; ProviderName = 'Microsoft-Windows-Security-Auditing'; Id = 5712 } |
+            Get-RpcFilterEvent</dev:code>
+        <dev:remarks>
+          <maml:para>Converts event log records fetched by the Get-WinEvent cmdlet to RPC audit events.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- Example 6 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; Get-WinEvent -Path 'C:\PerfLogs\RpcParameterAudit.etl' -Oldest |
+            Get-RpcFilterEvent |
+            Format-List -Property TimeCreated,UserSid,Protocol,Operation,FilterKey,Buffer</dev:code>
+        <dev:remarks>
+          <maml:para>Displays the RPC parameter audit events from an event trace log, including the argument buffers of the RPC calls.</maml:para>
+        </dev:remarks>
+      </command:example>
     </command:examples>
     <command:relatedLinks>
       <maml:navigationLink>
@@ -287,7 +649,181 @@ Exclusion Setting :
         <maml:uri>https://github.com/MichaelGrafnetter/RPCFilterManager/blob/main/Documentation/PowerShell/Get-RpcFilterEvent.md</maml:uri>
       </maml:navigationLink>
       <maml:navigationLink>
+        <maml:linkText>ConvertTo-RpcAuditEventLogRecord</maml:linkText>
+        <maml:uri></maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
         <maml:linkText>Enable-RpcFilterAuditing</maml:linkText>
+        <maml:uri></maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Start-RpcFilterTrace</maml:linkText>
+        <maml:uri></maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Stop-RpcFilterTrace</maml:linkText>
+        <maml:uri></maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>New-RpcFilter</maml:linkText>
+        <maml:uri></maml:uri>
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
+    <command:details>
+      <command:name>Start-RpcFilterTrace</command:name>
+      <command:verb>Start</command:verb>
+      <command:noun>RpcFilterTrace</command:noun>
+      <maml:description>
+        <maml:para>Starts an ETW trace session that captures RPC parameter audit events.</maml:para>
+      </maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>This cmdlet starts an Event Tracing for Windows (ETW) session called RpcParameterAudit, which collects events from the Microsoft-Windows-RPC-Audit provider and stores them in an event trace log (.etl) file. These events contain the argument buffers of RPC calls that match RPC filters created with the -Audit EnabledWithParams option. The cmdlet is a wrapper around the built-in Start-EtwTraceSession and Add-EtwTraceProvider cmdlets and must be run as SYSTEM or NETWORK SERVICE. The trace session keeps running until it is stopped using the Stop-RpcFilterTrace cmdlet or until the computer is restarted.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Start-RpcFilterTrace</maml:name>
+        <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="1" aliases="OutputPath, FilePath">
+          <maml:name>Path</maml:name>
+          <maml:description>
+            <maml:para>The path to the event trace log (.etl) file to be created.</maml:para>
+          </maml:description>
+          <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+          <dev:type>
+            <maml:name>String</maml:name>
+            <maml:uri />
+          </dev:type>
+          <dev:defaultValue>None</dev:defaultValue>
+        </command:parameter>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters>
+      <command:parameter required="true" variableLength="true" globbing="false" pipelineInput="False" position="1" aliases="OutputPath, FilePath">
+        <maml:name>Path</maml:name>
+        <maml:description>
+          <maml:para>The path to the event trace log (.etl) file to be created.</maml:para>
+        </maml:description>
+        <command:parameterValue required="true" variableLength="false">String</command:parameterValue>
+        <dev:type>
+          <maml:name>String</maml:name>
+          <maml:uri />
+        </dev:type>
+        <dev:defaultValue>None</dev:defaultValue>
+      </command:parameter>
+    </command:parameters>
+    <command:inputTypes />
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>None</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para></maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para></maml:para>
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- Example 1 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; New-RpcFilter -Name 'SCMR-Audit' -WellKnownProtocol ServiceControlManager -Action Permit -Audit EnabledWithParams
+PS C:\&gt; Start-RpcFilterTrace -Path 'C:\PerfLogs\RpcParameterAudit.etl'
+PS C:\&gt; # Reproduce the RPC operation, then stop and flush the trace.
+PS C:\&gt; Stop-RpcFilterTrace
+PS C:\&gt; Get-RpcFilterEvent -LogFilePath 'C:\PerfLogs\RpcParameterAudit.etl'</dev:code>
+        <dev:remarks>
+          <maml:para>Captures the parameters of all Service Control Manager Remote Protocol (MS-SCMR) calls into the C:\PerfLogs\RpcParameterAudit.etl file and then displays the captured events.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- Example 2 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; Start-RpcFilterTrace .\RpcAudit.etl</dev:code>
+        <dev:remarks>
+          <maml:para>Starts the RPC parameter audit trace session and stores the captured events in a file in the current directory.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version:</maml:linkText>
+        <maml:uri>https://github.com/MichaelGrafnetter/RPCFilterManager/blob/main/Documentation/PowerShell/Start-RpcFilterTrace.md</maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Stop-RpcFilterTrace</maml:linkText>
+        <maml:uri></maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>New-RpcFilter</maml:linkText>
+        <maml:uri></maml:uri>
+      </maml:navigationLink>
+    </command:relatedLinks>
+  </command:command>
+  <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
+    <command:details>
+      <command:name>Stop-RpcFilterTrace</command:name>
+      <command:verb>Stop</command:verb>
+      <command:noun>RpcFilterTrace</command:noun>
+      <maml:description>
+        <maml:para>Stops the ETW trace session that captures RPC parameter audit events.</maml:para>
+      </maml:description>
+    </command:details>
+    <maml:description>
+      <maml:para>This cmdlet stops the RpcParameterAudit Event Tracing for Windows (ETW) session, which was previously started using the Start-RpcFilterTrace cmdlet, and flushes the captured events to the event trace log (.etl) file. The cmdlet is a wrapper around the built-in Stop-EtwTraceSession cmdlet and must be run as SYSTEM or NETWORK SERVICE. The resulting .etl file can then be opened in Windows Event Viewer or processed by the Get-WinEvent cmdlet.</maml:para>
+    </maml:description>
+    <command:syntax>
+      <command:syntaxItem>
+        <maml:name>Stop-RpcFilterTrace</maml:name>
+      </command:syntaxItem>
+    </command:syntax>
+    <command:parameters />
+    <command:inputTypes />
+    <command:returnValues>
+      <command:returnValue>
+        <dev:type>
+          <maml:name>None</maml:name>
+        </dev:type>
+        <maml:description>
+          <maml:para></maml:para>
+        </maml:description>
+      </command:returnValue>
+    </command:returnValues>
+    <maml:alertSet>
+      <maml:alert>
+        <maml:para></maml:para>
+      </maml:alert>
+    </maml:alertSet>
+    <command:examples>
+      <command:example>
+        <maml:title>-------------------------- Example 1 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; Stop-RpcFilterTrace</dev:code>
+        <dev:remarks>
+          <maml:para>Stops the RPC parameter audit trace session.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- Example 2 --------------------------</maml:title>
+        <dev:code>PS C:\&gt; Start-RpcFilterTrace -Path 'C:\PerfLogs\RpcParameterAudit.etl'
+PS C:\&gt; # Reproduce the RPC operation, then stop and flush the trace.
+PS C:\&gt; Stop-RpcFilterTrace
+PS C:\&gt; Get-WinEvent -Path 'C:\PerfLogs\RpcParameterAudit.etl' -Oldest</dev:code>
+        <dev:remarks>
+          <maml:para>Captures RPC parameter audit events into an event trace log file and lists them after the trace session is stopped.</maml:para>
+        </dev:remarks>
+      </command:example>
+    </command:examples>
+    <command:relatedLinks>
+      <maml:navigationLink>
+        <maml:linkText>Online Version:</maml:linkText>
+        <maml:uri>https://github.com/MichaelGrafnetter/RPCFilterManager/blob/main/Documentation/PowerShell/Stop-RpcFilterTrace.md</maml:uri>
+      </maml:navigationLink>
+      <maml:navigationLink>
+        <maml:linkText>Start-RpcFilterTrace</maml:linkText>
         <maml:uri></maml:uri>
       </maml:navigationLink>
       <maml:navigationLink>

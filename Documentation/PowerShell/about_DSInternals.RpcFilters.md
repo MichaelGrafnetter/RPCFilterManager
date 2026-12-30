@@ -105,6 +105,9 @@ Remove-RpcFilter
 Enable-RpcFilterAuditing
 Disable-RpcFilterAuditing
 Get-RpcFilterEvent
+ConvertTo-RpcAuditEventLogRecord
+Start-RpcFilterTrace
+Stop-RpcFilterTrace
 
 # KEYWORDS
 

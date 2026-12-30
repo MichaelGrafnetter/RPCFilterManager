@@ -50,7 +50,7 @@ TypesToProcess = @()
 # Format files (.ps1xml) to be loaded when importing this module
 FormatsToProcess = @(
     'DSInternals.RpcFilter.format.ps1xml',
-    'DSInternals.RpcEventLogRecord.format.ps1xml'
+    'DSInternals.RpcAuditEventLogRecord.format.ps1xml'
 )
 
 # Modules to import as nested modules of the module specified in RootModule/ModuleToProcess
@@ -59,9 +59,12 @@ NestedModules = @('DSInternals.RpcFilters.Auditing.psm1')
 # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
 FunctionsToExport = @(
     'Get-RpcFilterEvent',
+    'ConvertTo-RpcAuditEventLogRecord',
     'Enable-RpcFilterAuditing',
     'Disable-RpcFilterAuditing',
-    'Get-RpcFilterAuditing'
+    'Get-RpcFilterAuditing',
+    'Start-RpcFilterTrace',
+    'Stop-RpcFilterTrace'
 )
 
 # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
@@ -117,8 +120,10 @@ PrivateData = @{
 
         # ReleaseNotes of this module
         ReleaseNotes = @'
-- More RPC protocols and operation numbers are now translated to human-readable names.
-- The process name is now displayed by default when auditing RPC filter events.
+- Added the Start-RpcFilterTrace and Stop-RpcFilterTrace cmdlets for capturing RPC parameter audit events.
+- The Get-RpcFilterEvent cmdlet now reads saved event log (.evtx) or event trace log (.etl) files.
+- Added the ConvertTo-RpcAuditEventLogRecord cmdlet for converting events fetched by the Get-WinEvent cmdlet.
+- Fixed Get-RpcFilterEvent to distinguish RPC server failures from calls blocked by WFP.
 '@
 
         # Prerelease string of this module
