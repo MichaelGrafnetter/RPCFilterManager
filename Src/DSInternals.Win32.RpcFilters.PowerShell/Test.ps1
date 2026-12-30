@@ -47,10 +47,15 @@ $config.Run.Container = New-PesterContainer -Path $PSScriptRoot -Data @{
     ModulePath = $ModulePath # Compiled module directory
 }
 $config.Run.Path = $PSScriptRoot # Directory with the tests
+$config.Run.PassThru = $true
 $config.Output.Verbosity = 'Detailed'
 $config.Output.StackTraceVerbosity = 'None'
 $config.TestResult.Enabled = $true
 $config.TestResult.OutputFormat = 'NUnitXml'
 $config.TestResult.OutputPath = Join-Path -Path $PSScriptRoot -ChildPath '..\..\Build\TestResults\Pester.xml'
 
-Invoke-Pester -Configuration $config
+$result = Invoke-Pester -Configuration $config
+
+if ($result.FailedCount -gt 0 -or $result.FailedContainersCount -gt 0) {
+    exit 1
+}

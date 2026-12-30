@@ -185,18 +185,23 @@ Describe 'Get-RpcFilterEvent' {
 
         It 'does not suppress the error of the Get-WinEvent cmdlet when the log file contains no RPC events' {
             Mock -CommandName Get-WinEvent -ModuleName $AuditingModuleName -MockWith {
-                Write-Error -Message 'No events were found that match the specified selection criteria.' -ErrorId 'NoMatchingEventsFound'
+                # Pester mocks do not inherit the caller's ErrorActionPreference in Windows PowerShell.
+                Write-Error -Message 'No events were found that match the specified selection criteria.' `
+                    -ErrorId 'NoMatchingEventsFound' `
+                    -ErrorAction Stop
             }
 
             [string] $logFilePath = Join-Path -Path $TestDrive -ChildPath 'Empty.evtx'
             Set-Content -Path $logFilePath -Value 'Dummy event log'
 
-            # The error is not terminating, so it is collected from the error stream.
-            [object[]] $result = Get-RpcFilterEvent -LogFilePath $logFilePath 2>&1
+            try {
+                Get-RpcFilterEvent -LogFilePath $logFilePath -ErrorAction Stop
+            } catch {
+                [System.Management.Automation.ErrorRecord] $actualError = $PSItem
+            }
 
-            $result | Should -HaveCount 1
-            $result[0] | Should -BeOfType ([System.Management.Automation.ErrorRecord])
-            $result[0].FullyQualifiedErrorId | Should -BeLike 'NoMatchingEventsFound*'
+            $actualError | Should -Not -BeNullOrEmpty
+            $actualError.FullyQualifiedErrorId | Should -BeLike 'NoMatchingEventsFound*'
         }
 
         It 'reports an error when the log file cannot be read' {
@@ -216,13 +221,15 @@ Describe 'Get-RpcFilterEvent' {
         It 'reports an error when the log file does not exist' {
             [string] $logFilePath = Join-Path -Path $TestDrive -ChildPath 'Missing.evtx'
 
-            # The error is not terminating, so it is collected from the error stream.
-            [object[]] $result = Get-RpcFilterEvent -LogFilePath $logFilePath 2>&1
+            try {
+                Get-RpcFilterEvent -LogFilePath $logFilePath -ErrorAction Stop
+            } catch {
+                [System.Management.Automation.ErrorRecord] $actualError = $PSItem
+            }
 
-            $result | Should -HaveCount 1
-            $result[0] | Should -BeOfType ([System.Management.Automation.ErrorRecord])
-            $result[0].CategoryInfo.Category | Should -Be ([System.Management.Automation.ErrorCategory]::ObjectNotFound)
-            $result[0].Exception.Message | Should -BeLike '*Missing.evtx*'
+            $actualError | Should -Not -BeNullOrEmpty
+            $actualError.CategoryInfo.Category | Should -Be ([System.Management.Automation.ErrorCategory]::ObjectNotFound)
+            $actualError.Exception.Message | Should -BeLike '*Missing.evtx*'
 
             { Get-RpcFilterEvent -LogFilePath $logFilePath -ErrorAction Stop } | Should -Throw
         }
